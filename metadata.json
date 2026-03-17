@@ -1,0 +1,5 @@
+{
+  "name": "Sentinel Tactical Intelligence",
+  "description": "Real-time tactical alert monitoring system with AI location extraction and geographic visualization.",
+  "requestFramePermissions": ["geolocation"]
+}

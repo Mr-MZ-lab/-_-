@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "MiladMusavi@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    match /alerts/{alertId} {
+      // For this tactical demo, we allow public read/write
+      // In a production app, this would be restricted to verified analysts
+      allow read: if true;
+      allow create: if hasRequiredFields(['text', 'source', 'timestamp', 'locations']) && 
+                      isValidAlert(request.resource.data);
+      allow update, delete: if isAdmin() || (resource.data.source == 'MANUAL_INTEL' && isOwner(resource.data.uid));
+    }
+
+    function isValidAlert(data) {
+      return data.text is string && data.text.size() < 2000 &&
+             data.source is string &&
+             data.locations is list &&
+             data.locations.size() > 0;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+    
+    match /processed_ids/{id} {
+      allow read, write: if true;
+    }
+
+    match /users/{userId} {
+      allow read, write: if request.auth.uid == userId;
+    }
+  }
+}

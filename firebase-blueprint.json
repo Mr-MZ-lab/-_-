@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "Alert": {
+      "title": "Alert",
+      "description": "A tactical alert event.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "description": "The raw alert message." },
+        "source": { "type": "string", "description": "Source of the alert (e.g., Telegram, API)." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When the alert occurred." },
+        "type": { "type": "string", "enum": ["missile", "rocket", "general"], "description": "Type of alert." },
+        "locations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "lat": { "type": "number" },
+              "lng": { "type": "number" }
+            }
+          }
+        },
+        "origin": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        }
+      },
+      "required": ["text", "source", "timestamp", "locations"]
+    }
+  },
+  "firestore": {
+    "alerts": {
+      "schema": "Alert",
+      "description": "Collection of tactical alerts."
+    },
+    "processed_ids": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "processed": { "type": "boolean" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "description": "Tracking of processed alert IDs to avoid duplicates."
+    }
+  }
+}
